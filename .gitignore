@@ -1,0 +1,11 @@
+/target/
+*.memeforge
+*.clime
+*.log
+.DS_Store
+Thumbs.db
+/package/
+/dist/
+.env
+.env.*
+!.env.example
