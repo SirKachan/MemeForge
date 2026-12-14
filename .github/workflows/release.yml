@@ -7,6 +7,9 @@ on:
 permissions:
   contents: read
 
+env:
+  RUSTUP_TOOLCHAIN: '1.96.0'
+
 jobs:
   build:
     strategy:
@@ -27,9 +30,9 @@ jobs:
             target: x86_64-apple-darwin
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - run: rustup toolchain install stable --profile minimal
-      - run: rustup target add --toolchain stable ${{ matrix.target }}
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install ${{ env.RUSTUP_TOOLCHAIN }} --profile minimal
+      - run: rustup target add --toolchain ${{ env.RUSTUP_TOOLCHAIN }} ${{ matrix.target }}
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1-mesa-dev libxkbcommon-dev libx11-dev
       - name: Verify the tag and manifest versions
@@ -37,7 +40,7 @@ jobs:
         run: |
           version="$(awk -F '"' '/^version = "/ { print $2; exit }' Cargo.toml)"
           test "$GITHUB_REF_NAME" = "v$version"
-      - run: cargo +stable test --locked
+      - run: cargo test --locked
       - name: Build and package Windows
         if: runner.os == 'Windows'
         shell: pwsh
@@ -46,13 +49,13 @@ jobs:
         if: runner.os != 'Windows'
         shell: bash
         run: |
-          cargo +stable build --release --locked --target ${{ matrix.target }}
+          cargo build --release --locked --target ${{ matrix.target }}
           mkdir -p dist
           tar -czf "dist/memeforge-$GITHUB_REF_NAME-${{ matrix.platform }}.tar.gz" \
             LICENSE README.md README.ru.md CHANGELOG.md THIRD_PARTY_NOTICES.txt \
             assets/OFL-*.txt assets/memeforge.png docs/editor.png docs/BUILD_AND_RELEASE.md docs/BUILD_AND_RELEASE.ru.md \
             -C target/${{ matrix.target }}/release memeforge
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.platform }}
           path: dist/memeforge-*
@@ -64,7 +67,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true

@@ -1,11 +1,11 @@
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
-    if (!(rustc +stable -vV | Select-String "^host: x86_64-pc-windows-msvc$")) { throw "Install stable Rust for Windows x64 MSVC" }
+    if (!(rustc -vV | Select-String "^host: x86_64-pc-windows-msvc$")) { throw "Install Rust for Windows x64 MSVC" }
     $version = (Select-String -Path Cargo.toml -Pattern '^version = "([0-9]+\.[0-9]+\.[0-9]+)"$').Matches.Groups[1].Value
     if (!$version) { throw 'Expected a numeric release version in Cargo.toml' }
 
-    cargo +stable build --release --locked --target x86_64-pc-windows-msvc
+    cargo build --release --locked --target x86_64-pc-windows-msvc
     if ($LASTEXITCODE) { throw 'Build failed' }
 
     New-Item -ItemType Directory -Force dist | Out-Null
